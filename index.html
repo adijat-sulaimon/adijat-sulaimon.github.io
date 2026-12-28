@@ -309,3 +309,4 @@ if(location.hash.indexOf("#project-")===0)setTimeout(function(){window.dispatchE
 })();
 </script>
 <script>/* Hero fallback: real image instead of removed generated video */(function(){function fix(){document.querySelectorAll("video").forEach(function(v){var s=v.currentSrc||v.src||"";if(/\.(png|jpe?g|webp)(\?|$)/i.test(s)){var i=document.createElement("img");i.src=s;i.alt=v.getAttribute("aria-label")||"";i.style.cssText="width:100%;height:auto;display:block";v.replaceWith(i)}})}fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})})();</script>
+<script>(function(){function f(){document.querySelectorAll("img").forEach(function(i){if(i.src.indexOf("adas-acc-architecture")>-1)i.src="img/adas-framework.png"})}f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})})();</script>
