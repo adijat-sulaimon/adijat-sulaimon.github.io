@@ -291,4 +291,20 @@ enhance();openFromHash(0);
 </script>
 </body>
 </html>
-<style>/* Robohood contrast fix: readable text, neutral light image background */img[alt*="Robohood" i]{background:#eef2f7!important}*:has(>img[alt*="Robohood" i]){background:var(--card,#ffffff)!important;color:inherit!important}</style>
+<style>/* Original site colours unchanged; only restore card background/text inheritance */img[alt*="Robohood" i]{object-fit:contain!important;height:auto!important;aspect-ratio:auto!important;background:transparent!important}*:has(>img[alt*="Robohood" i]){height:auto!important;aspect-ratio:auto!important;overflow:visible!important;background:var(--card)!important;color:inherit!important}</style>
+<script>
+/* Generated media removal (corrected filenames): img/adas-test-vehicle.jpg,
+   img/adas-test-motorbike.jpg, img/adas-test-pedestrian.jpg,
+   img/rescue-robot-final-model.png + generated demo videos. Real media kept. */
+(function(){
+var banned=["adas-test-","rescue-robot-final-model","adas-demo.mp4","sugarbeet-demo.mp4","split-inference-demo.mp4","truck-platoon-demo.mp4"];
+function bad(s){return !!s&&banned.some(function(x){return s.indexOf(x)>-1})}
+try{ALL.forEach(function(p){if(p.media&&(!p.media.src||bad(p.media.src))&&p.media.img&&!bad(p.media.img))p.media.src=p.media.img;});
+if(typeof render==="function")render();}catch(e){}
+function clean(){
+document.querySelectorAll("figure").forEach(function(f){if(/Generated schematic|Generiertes Schema/i.test(f.textContent))f.remove()});
+document.querySelectorAll("img,video,source").forEach(function(el){var s=el.currentSrc||el.src||el.getAttribute("src")||"";if(bad(s)){var f=el.closest("figure");(f||el).remove()}});}
+clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+if(location.hash.indexOf("#project-")===0)setTimeout(function(){window.dispatchEvent(new Event("hashchange"))},50);
+})();
+</script>
