@@ -1,0 +1,34 @@
+name: fix-split
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix index
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('index.html')
+          lines=p.read_text(encoding='utf-8').splitlines()
+          start=next(i for i,l in enumerate(lines) if l.startswith('var SPLIT'))
+          end=next(i for i in range(start+1,len(lines)) if lines[i].startswith('var ') or lines[i].startswith('/*'))
+          en='d:{en:["Edge devices have tight compute, latency and energy budgets, while sending every input to a server costs communication time and energy. Split inference runs the first part of a DNN on the device and the rest on the server, but the best cut depends on bandwidth, the size of the intermediate feature map and the device profile. Solo work by Ajoke (Adijat Ajoke Sulaimon), supervised by Prof. Stefan Henkler.","An analytical, closed-form simulation of latency and energy for every candidate split point. Latency and energy are normalised and combined with equal weights (0.5 latency, 0.5 energy); the optimum is found by exhaustive search over all split points, not by a learned scheduler. This is a simulation only, using literature-derived device and energy parameters: no hardware deployment (no Raspberry Pi or Jetson measurement) and no accuracy evaluation, since the model itself is unchanged by the split point.","MobileNetV2 from PyTorch/torchvision was profiled with fvcore: 19 blocks plus the classifier give 20 stages and 314.13 MFLOPs in total. In Python with NumPy and Pandas I swept bandwidths of 5, 20 and 100 Mbps across device profiles, modelling local compute, feature-map transmission and server compute for each stage. Tools: Python, PyTorch, MobileNetV2, fvcore, NumPy, Pandas.","At 5 Mbps full local execution is optimal (62.8 ms, 125.7 mJ). At 20 Mbps the optimum moves to block 7 (50.9 ms, 90.7 mJ), about 19% below the local latency. At 100 Mbps block 4 is optimal (33.2 ms, 69.3 mJ). A poorly chosen split at low bandwidth can cost about 41× in latency and 21× in energy. Mid-network splits give the lowest average cost, while block 18 is a consistently poor place to cut. The optimal split is a function of bandwidth, not a fixed layer."],'
+          de='de:["Edge-Geräte haben enge Budgets für Rechenleistung, Latenz und Energie, während das Senden jeder Eingabe an einen Server Kommunikationszeit und -energie kostet. Split Inference führt den ersten Teil eines DNN auf dem Gerät und den Rest auf dem Server aus, aber der beste Schnitt hängt von der Bandbreite, der Größe der zwischengeschalteten Feature-Map und dem Geräteprofil ab. Einzelarbeit von Ajoke (Adijat Ajoke Sulaimon), betreut von Prof. Stefan Henkler.","Eine analytische Simulation in geschlossener Form für Latenz und Energie an jedem Kandidaten-Split-Punkt. Latenz und Energie werden normalisiert und gleich gewichtet kombiniert (0,5 Latenz, 0,5 Energie); das Optimum wird durch erschöpfende Suche über alle Split-Punkte gefunden, nicht durch einen gelernten Scheduler. Dies ist nur eine Simulation mit aus der Literatur abgeleiteten Geräte- und Energieparametern: kein Hardware-Deployment (keine Messung auf Raspberry Pi oder Jetson) und keine Genauigkeitsauswertung, da das Modell selbst durch den Split-Punkt unverändert bleibt.","MobileNetV2 aus PyTorch/torchvision wurde mit fvcore profiliert: 19 Blöcke plus der Klassifikator ergeben 20 Stufen und insgesamt 314,13 MFLOPs. In Python mit NumPy und Pandas habe ich Bandbreiten von 5, 20 und 100 Mbps über Geräteprofile hinweg durchgerechnet und für jede Stufe lokale Berechnung, Feature-Map-Übertragung und Server-Berechnung modelliert. Tools: Python, PyTorch, MobileNetV2, fvcore, NumPy, Pandas.","Bei 5 Mbps ist die vollständige lokale Ausführung optimal (62,8 ms, 125,7 mJ). Bei 20 Mbps verschiebt sich das Optimum zu Block 7 (50,9 ms, 90,7 mJ), etwa 19 % unter der lokalen Latenz. Bei 100 Mbps ist Block 4 optimal (33,2 ms, 69,3 mJ). Ein schlecht gewählter Split kann bei niedriger Bandbreite etwa 41× bei der Latenz und 21× bei der Energie kosten. Splits in der Netzmitte ergeben die niedrigsten Durchschnittskosten, während Block 18 durchgehend ein schlechter Schnittpunkt ist. Der optimale Split ist eine Funktion der Bandbreite, keine feste Schicht."]}};'
+          for i in range(start,end):
+              t=lines[i].strip()
+              if t.startswith('d:{en:['): lines[i]=en
+              elif t.startswith('de:['): lines[i]=de
+          out='\n'.join(lines)+'\n'
+          for a,b in [('37×','41×'),('20× lower','21× lower'),('20× niedriger','21× niedriger'),('20× in energy','21× in energy'),('20× bei der Energie','21× bei der Energie'),('132.1','125.7'),('132,1','125,7')]: out=out.replace(a,b)
+          assert '37×' not in out and '62.8 ms' in out and 'Stefan Henkler' in out
+          p.write_text(out,encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git rm -q .github/workflows/fix-split.yml
+          git add index.html
+          git commit -m 'Fix split inference detail structure and energy ratio'
+          git push
