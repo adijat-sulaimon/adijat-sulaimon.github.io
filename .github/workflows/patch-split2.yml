@@ -26,6 +26,7 @@ jobs:
               elif t.startswith('en:['): lines[i]=en
               elif t.startswith('de:['): lines[i]=de
           out='\n'.join(lines)+'\n'
+          for a,b in [('37×','41×'),('70.2','62.8'),('140.3','125.7'),('70,2','62,8'),('140,3','125,7'),('80.9','50.9'),('80,9','50,9')]: out=out.replace(a,b)
           assert '37×' not in out and '70.2' not in out and '140.3' not in out
           assert '41×' in out and '62.8 ms' in out and 'Stefan Henkler' in out
           p.write_text(out,encoding='utf-8')
