@@ -60,6 +60,7 @@ button.card p,.sum{margin:0;color:var(--mute);font-size:.95rem}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .tags span{border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:.85rem;color:var(--mute)}
 .muted{color:var(--mute)}#app>article.card{max-width:1100px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}.gallery img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}figure{margin:0}figcaption{font-size:.85rem;color:var(--mute);margin-top:4px}dd.real{font-style:normal;color:var(--ink)}.role{font-weight:600;margin:10px 0 0}.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px}.figs figcaption{font-style:normal}.figs img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;display:block;cursor:zoom-in}.brand{font-weight:600;white-space:nowrap}dl.contact{margin:0 0 22px;gap:6px 20px}dl.contact dd{font-style:normal;color:var(--ink)}dl.contact a{color:var(--accent);font-weight:600;word-break:break-all}.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none}.btn:hover{opacity:.9}
+
 </style>
 </head>
 <body>
@@ -349,4 +350,22 @@ run();new MutationObserver(run).observe(document.body,{childList:true,subtree:tr
 
 P.forEach(function(p){p.hero=p.hero.replace('img/split-inference/','img/split/').replace('img/truck-platoon/','img/truck/');p.items.forEach(function(it){it[1]=it[1].replace('img/split-inference/','img/split/').replace('img/truck-platoon/','img/truck/')})});document.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s)i.src=s.replace('img/split-inference/','img/split/').replace('img/truck-platoon/','img/truck/')});
 })();
+</script>
+
+<script>/* Card heroes (cards are buttons) + split detail, whose DE title/dt labels differ. */
+(function(){var H=[['img/adas/hero--fig21-simulator-vehicle-test.jpg','Simulator vehicle test (Fig. 21)','Fahrzeugtest im Simulator (Abb. 21)'],['img/bachelor-thesis/hero--10-binary-classification-workflow.png','Binary classification workflow (Fig. 10)','Ablauf der binären Klassifikation (Abb. 10)'],['img/split/hero--03-figure-5-2-latency-and-energy-vs-split-point-medium-bandwidth-20-mbps.png','Latency and energy vs split point, 20 Mbps (Fig. 5.2)','Latenz und Energie je Split-Punkt, 20 Mbit/s (Abb. 5.2)'],['img/truck/hero--12-fig-12-internal-block-diagram.png','Internal block diagram (Fig. 12)','Internes Blockdiagramm (Abb. 12)'],['img/cross-traffic/hero--15-figure-15-overall-architecture.png','Overall architecture (Fig. 15)','Gesamtarchitektur (Abb. 15)'],['img/Rescue_Robot.jpeg','Robohood rescue robot','Robohood-Rettungsroboter']];
+function de(){return Array.prototype.some.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='DE'&&b.getAttribute('aria-pressed')==='true'})}
+function run(){
+ var cards=Array.prototype.filter.call(document.querySelectorAll('button'),function(b){return b.querySelector('h3')});
+ if(cards.length===6)cards.forEach(function(c,i){c.querySelectorAll('video,canvas,model-viewer,figure,img:not(.doc-hero)').forEach(function(e){e.remove()});if(!c.querySelector('.doc-hero')){var im=document.createElement('img');im.className='doc-hero';im.src=H[i][0];im.alt=(de()?'Projektabbildung — ':'Project figure — ')+(de()?H[i][2]:H[i][1]);im.loading='lazy';c.insertBefore(im,c.firstChild)}});
+ document.querySelectorAll('article').forEach(function(a){var h=a.querySelector('h3');if(!h||a.querySelector('[data-doc]'))return;if(!/neuronales Netz|neural network|Embedded/i.test(h.textContent))return;
+  function fig(src,en,dee){var f=document.createElement('figure');f.className='doc-fig';f.setAttribute('data-doc','1');var im=document.createElement('img');im.src=src;im.loading='lazy';im.alt=(de()?'Ergebnisse — ':'Results — ')+(de()?dee:en);var c=document.createElement('figcaption');c.textContent=im.alt;f.appendChild(im);f.appendChild(c);return f}
+  h.parentNode.insertBefore(fig(H[2][0],H[2][1],H[2][2]),h.nextSibling);
+  var dt=Array.prototype.find.call(a.querySelectorAll('dt'),function(d){return /Ergebnis|Results|Result/i.test(d.textContent)});var dd=dt&&dt.nextElementSibling;if(!dd)return;
+  dd.appendChild(fig(H[2][0],H[2][1],H[2][2]));
+  dd.appendChild(fig('img/split/results--02-figure-5-1-latency-and-energy-vs-split-point-low-bandwidth-5-mbps.png','Latency and energy vs split point, low bandwidth 5 Mbps (Fig. 5.1)','Latenz und Energie je Split-Punkt, niedrige Bandbreite 5 Mbit/s (Abb. 5.1)'));
+  dd.appendChild(fig('img/split/results-3--table-5-1-selected-split-results.png','Selected split results (Table 5.1)','Ausgewählte Split-Ergebnisse (Tabelle 5.1)'));
+ });
+}
+run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});})();
 </script>
