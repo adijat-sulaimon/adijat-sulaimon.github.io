@@ -308,3 +308,4 @@ clean();new MutationObserver(clean).observe(document.body,{childList:true,subtre
 if(location.hash.indexOf("#project-")===0)setTimeout(function(){window.dispatchEvent(new Event("hashchange"))},50);
 })();
 </script>
+<script>/* Hero fallback: real image instead of removed generated video */(function(){function fix(){document.querySelectorAll("video").forEach(function(v){var s=v.currentSrc||v.src||"";if(/\.(png|jpe?g|webp)(\?|$)/i.test(s)){var i=document.createElement("img");i.src=s;i.alt=v.getAttribute("aria-label")||"";i.style.cssText="width:100%;height:auto;display:block";v.replaceWith(i)}})}fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})})();</script>
