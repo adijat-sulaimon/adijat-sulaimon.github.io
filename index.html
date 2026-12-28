@@ -219,16 +219,16 @@ img[alt*="Robohood" i]{object-fit:contain!important;height:auto!important;aspect
 /* Shareable deep links for each project, e.g. #project-bachelor-thesis */
 (function(){
 var P={
-"project-carla-driver-assistant":["CARLA Driver Assistance System"],
-"project-bachelor-thesis":["Smart Labeling of Sugar Beets Using Active Learning","Smart Labeling von Zuckerrüben mit Active Learning"],
-"project-split-inference":["Where to Split a Neural Network?","Wo man ein neuronales Netz aufteilt"],
-"project-truck-platoon":["Truck Platoon Coordination System","Truck-Platoon-Koordinationssystem"],
-"project-autonomous-cross-traffic-management":["Autonomous Cross-Traffic Management","Autonomes Querverkehrsmanagement"],
-"project-robohood":["Rescue Robot Robohood","Rettungsroboter Robohood"]};
+"project-carla-driver-assistant":["CARLA Driver Assistant","CARLA-Fahrerassistenz"],
+"project-bachelor-thesis":["Smart Labeling"],
+"project-split-inference":["Where to split","Wo trennt man"],
+"project-truck-platoon":["Truck platoon","Truck-Platoon"],
+"project-autonomous-cross-traffic-management":["Autonomous Cross Traffic","Autonome Kreuzungsverkehrssteuerung"],
+"project-robohood":["Robohood"]};
 var current=null,closing=false;
 function buttons(){return Array.prototype.slice.call(document.querySelectorAll("button"))}
-function backBtn(){return buttons().find(function(b){return /All projects|Alle Projekte/.test(b.textContent)})}
-function detailSlug(){var h=document.querySelector("main h3");if(!h||!backBtn())return null;var t=h.textContent.trim();for(var k in P)if(P[k].indexOf(t)>-1)return k;return null}
+function backBtn(){return buttons().find(function(b){return /all projects|allen Projekten/i.test(b.textContent)})}
+function detailSlug(){var h=document.querySelector("main h3");if(!h||!backBtn())return null;var t=h.textContent;for(var k in P)if(P[k].some(function(x){return t.indexOf(x)>-1}))return k;return null}
 function openFromHash(tries){
 var s=location.hash.slice(1);
 if(!P[s]){if(current){closing=true;var b=backBtn();current=null;if(b)b.click();closing=false}return}
@@ -245,7 +245,7 @@ function enhance(){
 var s=detailSlug();if(!s)return;current=s;
 if(location.hash!=="#"+s)history.pushState(null,"","#"+s);
 if(document.getElementById("copy-project-link"))return;
-var back=backBtn(),de=/Alle Projekte/.test(back.textContent),btn=document.createElement("button");
+var back=backBtn(),de=/allen Projekten/.test(back.textContent),btn=document.createElement("button");
 btn.id="copy-project-link";btn.type="button";
 btn.textContent=de?"\uD83D\uDD17 Link kopieren":"\uD83D\uDD17 Copy link";
 btn.style.cssText="margin-left:10px;padding:8px 14px;border-radius:999px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;cursor:pointer;font:inherit";
@@ -258,8 +258,7 @@ back.parentNode.insertBefore(btn,back.nextSibling);
 }
 document.addEventListener("click",function(e){
 var b=e.target.closest?e.target.closest("button"):null;if(!b||closing)return;
-if(/All projects|Alle Projekte/.test(b.textContent)){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
-else if(/^(Projects|Projekte)$/.test(b.textContent.trim())&&P[location.hash.slice(1)]){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
+if(/all projects|allen Projekten/i.test(b.textContent)||(/^(Projects|Projekte)$/.test(b.textContent.trim())&&P[location.hash.slice(1)])){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
 },true);
 new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});
 window.addEventListener("hashchange",function(){openFromHash(0)});
