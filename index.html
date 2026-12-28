@@ -216,18 +216,41 @@ img[alt*="Robohood" i]{object-fit:contain!important;height:auto!important;aspect
 *:has(>img[alt*="Robohood" i]){height:auto!important;aspect-ratio:auto!important;overflow:visible!important;background:#101827}
 </style>
 <script>
-/* Shareable deep links for each project, e.g. #project-bachelor-thesis */
+/* Shareable deep links per project (e.g. #project-bachelor-thesis) + remove generated media.
+   Removed: video/adas-demo.mp4, video/sugarbeet-demo.mp4, video/split-inference-demo.mp4,
+   video/truck-platoon-demo.mp4, img/adas-test-vehicle.jpg, img/adas-motorbike.jpg,
+   img/adas-pedestrian.jpg, img/rescue-robot-final-model.png (captioned as generated).
+   Kept: real documentation figures/diagrams/screenshots/CAD/photos, the UPPAAL recording
+   and the real rescue-robot video/photo. */
 (function(){
+var banned=["adas-demo.mp4","sugarbeet-demo.mp4","split-inference-demo.mp4","truck-platoon-demo.mp4","adas-motorbike.jpg","adas-pedestrian.jpg","rescue-robot-final-model.png"];
+function isBanned(s){return !!s&&banned.some(function(x){return s.indexOf(x)>-1})}
+try{
+ALL.forEach(function(p){
+if(p.media){
+if(isBanned(p.media.src))p.media.src="";
+if(isBanned(p.media.poster))p.media.poster="";
+if(p.media.img&&p.media.img.indexOf("adas-test-vehicle")>-1)p.media.img="img/adas-acc-architecture.png";}
+Object.keys(p).forEach(function(k){if(Array.isArray(p[k]))p[k]=p[k].filter(function(x){return !(x&&isBanned(x.src))})});
+});
+if(typeof render==="function")render();
+}catch(e){}
+function cleanDom(){
+document.querySelectorAll("img,video").forEach(function(el){
+var s=el.currentSrc||el.src||"";
+if(s.indexOf("adas-test-vehicle")>-1){el.src="img/adas-acc-architecture.png";return}
+if(isBanned(s)||isBanned(el.getAttribute("poster")||"")){var f=el.closest("figure");(f||el).remove()}
+});}
 var P={
-"project-carla-driver-assistant":["CARLA Driver Assistant","CARLA-Fahrerassistenz"],
+"project-carla-driver-assistant":["CARLA"],
 "project-bachelor-thesis":["Smart Labeling"],
-"project-split-inference":["Where to split","Wo trennt man"],
-"project-truck-platoon":["Truck platoon","Truck-Platoon"],
-"project-autonomous-cross-traffic-management":["Autonomous Cross Traffic","Autonome Kreuzungsverkehrssteuerung"],
+"project-split-inference":["neuronales Netz","neural network","Neural Network"],
+"project-truck-platoon":["Lkw-Kolonnen","Truck platoon","Truck Platoon"],
+"project-autonomous-cross-traffic-management":["Kreuzungsmanagement","Kreuzungsverkehr","Cross Traffic","Cross-Traffic"],
 "project-robohood":["Robohood"]};
 var current=null,closing=false;
 function buttons(){return Array.prototype.slice.call(document.querySelectorAll("button"))}
-function backBtn(){return buttons().find(function(b){return /all projects|allen Projekten/i.test(b.textContent)})}
+function backBtn(){return buttons().find(function(b){return /Alle Projekte|allen Projekten|all projects/i.test(b.textContent)})}
 function detailSlug(){var h=document.querySelector("main h3");if(!h||!backBtn())return null;var t=h.textContent;for(var k in P)if(P[k].some(function(x){return t.indexOf(x)>-1}))return k;return null}
 function openFromHash(tries){
 var s=location.hash.slice(1);
@@ -242,10 +265,11 @@ if(nav)nav.click();
 if((tries||0)<20)setTimeout(function(){openFromHash((tries||0)+1)},100);
 }
 function enhance(){
+cleanDom();
 var s=detailSlug();if(!s)return;current=s;
 if(location.hash!=="#"+s)history.pushState(null,"","#"+s);
 if(document.getElementById("copy-project-link"))return;
-var back=backBtn(),de=/allen Projekten/.test(back.textContent),btn=document.createElement("button");
+var back=backBtn(),de=/Alle|allen/.test(back.textContent),btn=document.createElement("button");
 btn.id="copy-project-link";btn.type="button";
 btn.textContent=de?"\uD83D\uDD17 Link kopieren":"\uD83D\uDD17 Copy link";
 btn.style.cssText="margin-left:10px;padding:8px 14px;border-radius:999px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;cursor:pointer;font:inherit";
@@ -258,7 +282,7 @@ back.parentNode.insertBefore(btn,back.nextSibling);
 }
 document.addEventListener("click",function(e){
 var b=e.target.closest?e.target.closest("button"):null;if(!b||closing)return;
-if(/all projects|allen Projekten/i.test(b.textContent)||(/^(Projects|Projekte)$/.test(b.textContent.trim())&&P[location.hash.slice(1)])){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
+if(/Alle Projekte|allen Projekten|all projects/i.test(b.textContent)||(/^(Projects|Projekte)$/.test(b.textContent.trim())&&P[location.hash.slice(1)])){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
 },true);
 new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});
 window.addEventListener("hashchange",function(){openFromHash(0)});
@@ -267,3 +291,4 @@ enhance();openFromHash(0);
 </script>
 </body>
 </html>
+<style>/* Robohood contrast fix: readable text, neutral light image background */img[alt*="Robohood" i]{background:#eef2f7!important}*:has(>img[alt*="Robohood" i]){background:var(--card,#ffffff)!important;color:inherit!important}</style>
