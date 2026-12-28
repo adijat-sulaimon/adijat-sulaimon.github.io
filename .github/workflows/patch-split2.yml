@@ -32,7 +32,7 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git rm -q .github/workflows/patch-split.yml
+          git rm -q .github/workflows/patch-split2.yml
           git add index.html
           git commit -m 'Expand split inference project EN/DE with corrected results'
           git push
