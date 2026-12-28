@@ -139,7 +139,7 @@ ROBOT.t={en:"Rescue Robot Robohood",de:"Rescue Robot Robohood"};ROBOT.s={en:"I b
 function drawWave(){var d1="",d2="",y,x,k,sm=document.getElementById("smooth");if(!sm)return;
  for(x=0;x<=600;x+=3){y=55+34*Math.sin(x/38)+14*Math.sin(x/11);d1+=(x?"L":"M")+x+" "+y.toFixed(1)+" "}
  for(k=0;k<600;k+=24){y=Math.round((55+34*Math.sin(k/38)+14*Math.sin(k/11))/10)*10;d2+=(k?"L":"M")+k+" "+y+" L"+(k+24)+" "+y+" "}
- sm.setAttribute("d",d1);document.getElementById("steps").setAttribute("d",d2)}ADAS.id="carla-driver-assistant";SPLIT.id="split-inference";SUGAR.id="sugar-beet-active-learning";CROSS.id="cross-traffic-controller";TRUCK.id="truck-platooning";ROBOT.id="rescue-robot-robohood";}
+ sm.setAttribute("d",d1);document.getElementById("steps").setAttribute("d",d2)}ADAS.id="carla-driver-assistant";SPLIT.id="split-inference";SUGAR.id="sugar-beet-active-learning";CROSS.id="cross-traffic-controller";TRUCK.id="truck-platooning";ROBOT.id="rescue-robot-robohood";
 document.getElementById("b-en").onclick=function(){setLang("en")};
 document.getElementById("b-de").onclick=function(){setLang("de")};
 document.getElementById("brand").onclick=function(){go({n:"home"})};
