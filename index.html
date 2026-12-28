@@ -210,6 +210,61 @@ document.getElementById("brand").onclick=function(){go({n:"home"})};
 (function(){var s="";try{s=localStorage.getItem("lang")||""}catch(e){}
  lang=s==="de"||s==="en"?s:((navigator.language||"").slice(0,2)==="de"?"de":"en");render();drawWave()})();
 var _go=go;go=function(v,a){_go(v,a);drawWave()};
+</script><style>
+/* Robohood: show the whole robot, never crop the hero image */
+img[alt*="Robohood" i]{object-fit:contain!important;height:auto!important;aspect-ratio:auto!important;background:#101827!important}
+*:has(>img[alt*="Robohood" i]){height:auto!important;aspect-ratio:auto!important;overflow:visible!important;background:#101827}
+</style>
+<script>
+/* Shareable deep links for each project, e.g. #project-bachelor-thesis */
+(function(){
+var P={
+"project-carla-driver-assistant":["CARLA Driver Assistance System"],
+"project-bachelor-thesis":["Smart Labeling of Sugar Beets Using Active Learning","Smart Labeling von Zuckerrüben mit Active Learning"],
+"project-split-inference":["Where to Split a Neural Network?","Wo man ein neuronales Netz aufteilt"],
+"project-truck-platoon":["Truck Platoon Coordination System","Truck-Platoon-Koordinationssystem"],
+"project-autonomous-cross-traffic-management":["Autonomous Cross-Traffic Management","Autonomes Querverkehrsmanagement"],
+"project-robohood":["Rescue Robot Robohood","Rettungsroboter Robohood"]};
+var current=null,closing=false;
+function buttons(){return Array.prototype.slice.call(document.querySelectorAll("button"))}
+function backBtn(){return buttons().find(function(b){return /All projects|Alle Projekte/.test(b.textContent)})}
+function detailSlug(){var h=document.querySelector("main h3");if(!h||!backBtn())return null;var t=h.textContent.trim();for(var k in P)if(P[k].indexOf(t)>-1)return k;return null}
+function openFromHash(tries){
+var s=location.hash.slice(1);
+if(!P[s]){if(current){closing=true;var b=backBtn();current=null;if(b)b.click();closing=false}return}
+if(current===s&&backBtn())return;
+var back=backBtn();
+if(back){closing=true;back.click();closing=false;setTimeout(function(){openFromHash(0)},60);return}
+var card=buttons().find(function(x){return P[s].some(function(t){return x.textContent.indexOf(t)>-1})});
+if(card){card.click();return}
+var nav=buttons().find(function(x){return /^(Projects|Projekte)$/.test(x.textContent.trim())});
+if(nav)nav.click();
+if((tries||0)<20)setTimeout(function(){openFromHash((tries||0)+1)},100);
+}
+function enhance(){
+var s=detailSlug();if(!s)return;current=s;
+if(location.hash!=="#"+s)history.pushState(null,"","#"+s);
+if(document.getElementById("copy-project-link"))return;
+var back=backBtn(),de=/Alle Projekte/.test(back.textContent),btn=document.createElement("button");
+btn.id="copy-project-link";btn.type="button";
+btn.textContent=de?"\uD83D\uDD17 Link kopieren":"\uD83D\uDD17 Copy link";
+btn.style.cssText="margin-left:10px;padding:8px 14px;border-radius:999px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;cursor:pointer;font:inherit";
+btn.onclick=function(){
+var url=location.origin+location.pathname+"#"+s;
+function done(){btn.textContent=de?"\u2713 Link kopiert":"\u2713 Link copied";setTimeout(function(){btn.textContent=de?"\uD83D\uDD17 Link kopieren":"\uD83D\uDD17 Copy link"},2000)}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,function(){window.prompt(de?"Link kopieren:":"Copy link:",url)});
+else window.prompt(de?"Link kopieren:":"Copy link:",url);};
+back.parentNode.insertBefore(btn,back.nextSibling);
+}
+document.addEventListener("click",function(e){
+var b=e.target.closest?e.target.closest("button"):null;if(!b||closing)return;
+if(/All projects|Alle Projekte/.test(b.textContent)){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
+else if(/^(Projects|Projekte)$/.test(b.textContent.trim())&&P[location.hash.slice(1)]){current=null;setTimeout(function(){if(P[location.hash.slice(1)])history.pushState(null,"","#projects")},0)}
+},true);
+new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("hashchange",function(){openFromHash(0)});
+enhance();openFromHash(0);
+})();
 </script>
 </body>
 </html>
